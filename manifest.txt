@@ -1,0 +1,7 @@
+Main-Class: Calculator.launcher
+
+javac -d out Calculator\*.java
+
+jar cfe Calculator.jar Calculator.launcher -C out .
+
+jpackage --type app-image --name CalculatorApp --input . --main-jar Calculator.jar --icon Calculator\icon.ico

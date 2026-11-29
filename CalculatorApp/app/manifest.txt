@@ -1,0 +1,5 @@
+Main-Class: Calculator.launcher
+
+javac -d out Calculator\*.java
+
+jar cfe Calculator.jar Calculator.launcher -C out .
