@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "main",
+            "request": "launch",
+            "mainClass": "main",
+            "projectName": "java projects_573b54ac"
+        },
+        {
+            "type": "java",
+            "name": "main",
+            "request": "launch",
+            "mainClass": "CalculatorApp.app.main",
+            "projectName": "java projects_573b54ac"
+        },
+        {
+            "type": "java",
+            "name": "main",
+            "request": "launch",
+            "mainClass": "CalculatorApp.app.main",
+            "projectName": "java projects_573b54ac"
+        }
+    ]
+}
