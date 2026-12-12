@@ -19,6 +19,8 @@ public class Calculatorgui extends JFrame implements ActionListener {
     private double num1 = 0;
     private char operator = ' ';
     private boolean waitingForSecondNumber = false;
+    private String currentInput = "0";
+    private String expressionPrefix = "";
 
     public Calculatorgui() {
 
@@ -30,7 +32,7 @@ public class Calculatorgui extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
 
         // 3. Create the display field
-        display = new JTextField();
+        display = new JTextField("0");
         display.setFont(new Font("Arial", Font.BOLD, 24));
         display.setHorizontalAlignment(JTextField.RIGHT);
         display.setEditable(false); // User cannot type directly
@@ -99,6 +101,8 @@ public class Calculatorgui extends JFrame implements ActionListener {
 
         if (src == clearBtn) {
             display.setText("0");
+            currentInput = "0";
+            expressionPrefix = "";
             num1 = 0;
             operator = ' ';
             waitingForSecondNumber = false;
@@ -106,26 +110,31 @@ public class Calculatorgui extends JFrame implements ActionListener {
         }
 
         if (src instanceof JButton b && b.getText().matches("[0-9]")) {
-            if (waitingForSecondNumber || display.getText().equals("0")) {
-                display.setText(b.getText());
+            if (waitingForSecondNumber) {
+                currentInput = b.getText();
                 waitingForSecondNumber = false;
+            } else if (currentInput.equals("0")) {
+                currentInput = b.getText();
             } else {
-                display.setText(display.getText() + b.getText());
+                currentInput += b.getText();
             }
+            updateDisplay();
             return;
         }
 
         // Operator buttons logic
         if (src == addBtn || src == subBtn || src == mulBtn || src == divBtn) {
-            num1 = Double.parseDouble(display.getText());
+            num1 = Double.parseDouble(currentInput);
             operator = e.getActionCommand().charAt(0);
+            expressionPrefix = currentInput + " " + operator;
             waitingForSecondNumber = true;
+            updateDisplay();
             return;
         }
 
         // Equals button logic
         if (src == equalsBtn) {
-            double num2 = Double.parseDouble(display.getText());
+            double num2 = Double.parseDouble(currentInput);
             double result;
             try {
                 result = switch (operator) {
@@ -137,12 +146,21 @@ public class Calculatorgui extends JFrame implements ActionListener {
                 };
             } catch (ArithmeticException ex) {
                 display.setText("Error: Div by 0");
+                currentInput = "Error: Div by 0";
                 waitingForSecondNumber = true;
                 return;
             }
-            display.setText(String.valueOf(result));
+            currentInput = String.valueOf(result);
+            expressionPrefix = "";
+            display.setText(currentInput);
             waitingForSecondNumber = true;
         }
+    }
+
+    private void updateDisplay() {
+        display.setText(expressionPrefix.isEmpty()
+                ? currentInput
+                : expressionPrefix + (waitingForSecondNumber ? "" : " " + currentInput));
     }
 
     public static void main(String[] args) {
