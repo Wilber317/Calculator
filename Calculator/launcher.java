@@ -30,6 +30,8 @@ public class launcher extends JFrame {
     private char    operator = ' ';
     private boolean waitingForSecondNumber = false;
     private boolean justEvaluated = false;
+    private String currentInput = "0";
+    private String expressionPrefix = "";
 
     public launcher() {
         setTitle("Calculator");
@@ -196,50 +198,64 @@ public class launcher extends JFrame {
 
     private void appendDigit(String d) {
         if (waitingForSecondNumber || justEvaluated) {
-            display.setText(d);
+            if (justEvaluated && operator == ' ') expressionPrefix = "";
+            currentInput = d;
             waitingForSecondNumber = false;
             justEvaluated = false;
-        } else if (display.getText().equals("0")) {
-            display.setText(d);
-        } else if (display.getText().length() < 15) {
-            display.setText(display.getText() + d);
+        } else if (currentInput.equals("0")) {
+            currentInput = d;
+        } else if (currentInput.length() < 15) {
+            currentInput += d;
         }
+        updateDisplay();
     }
 
     private void appendDecimalPoint() {
         if (waitingForSecondNumber || justEvaluated) {
-            display.setText("0.");
+            if (justEvaluated && operator == ' ') expressionPrefix = "";
+            currentInput = "0.";
             waitingForSecondNumber = false;
             justEvaluated = false;
+            updateDisplay();
             return;
         }
-        if (!display.getText().contains(".")) {
-            display.setText(display.getText() + ".");
+        if (!currentInput.contains(".")) {
+            currentInput += ".";
         }
+        updateDisplay();
     }
 
     private void backspace() {
-        String t = display.getText();
+        if (waitingForSecondNumber) {
+            currentInput = "0";
+            waitingForSecondNumber = false;
+            updateDisplay();
+            return;
+        }
+        String t = currentInput;
         if (t.length() <= 1 || t.equals("0")) {
-            display.setText("0");
+            currentInput = "0";
         } else {
             String next = t.substring(0, t.length() - 1);
-            display.setText(next.equals("-") || next.isEmpty() ? "0" : next);
+            currentInput = next.equals("-") || next.isEmpty() ? "0" : next;
         }
         justEvaluated = false;
+        updateDisplay();
     }
 
     private void toggleSign() {
-        String t = display.getText();
+        String t = currentInput;
         if (t.equals("0")) return;
-        display.setText(t.startsWith("-") ? t.substring(1) : "-" + t);
+        currentInput = t.startsWith("-") ? t.substring(1) : "-" + t;
+        updateDisplay();
     }
 
     private void percent() {
         try {
-            double v = Double.parseDouble(display.getText()) / 100.0;
-            display.setText(trim(v));
+            double v = Double.parseDouble(currentInput) / 100.0;
+            currentInput = trim(v);
             justEvaluated = false;
+            updateDisplay();
         } catch (NumberFormatException ignored) { }
     }
 
@@ -248,10 +264,12 @@ public class launcher extends JFrame {
             if (operator != ' ' && !waitingForSecondNumber) {
                 evaluate();
             }
-            num1 = Double.parseDouble(display.getText());
+            num1 = Double.parseDouble(currentInput);
             operator = op;
+            expressionPrefix = trim(num1) + " " + operator;
             waitingForSecondNumber = true;
             justEvaluated = false;
+            updateDisplay();
         } catch (NumberFormatException ex) {
             display.setText("Error");
         }
@@ -260,7 +278,7 @@ public class launcher extends JFrame {
     private void evaluate() {
         if (operator == ' ') return;
         try {
-            double num2 = Double.parseDouble(display.getText());
+            double num2 = Double.parseDouble(currentInput);
             double result;
             switch (operator) {
                 case '+' -> result = engine.sum(num1, num2);
@@ -273,7 +291,9 @@ public class launcher extends JFrame {
             historyModel.add(0, expr);
             if (historyModel.size() > 50) historyModel.remove(historyModel.size() - 1);
             
-            display.setText(trim(result));
+            currentInput = trim(result);
+            expressionPrefix = "";
+            display.setText(currentInput);
             operator = ' ';
             waitingForSecondNumber = false;
             justEvaluated = true;
@@ -288,7 +308,19 @@ public class launcher extends JFrame {
 
     private void resetAll() {
         display.setText("0");
+        currentInput = "0";
+        expressionPrefix = "";
         num1 = 0; operator = ' '; waitingForSecondNumber = false; justEvaluated = false;
+    }
+
+    private void updateDisplay() {
+        if (expressionPrefix.isEmpty()) {
+            display.setText(currentInput);
+        } else if (waitingForSecondNumber) {
+            display.setText(expressionPrefix);
+        } else {
+            display.setText(expressionPrefix + " " + currentInput);
+        }
     }
 
     private static String trim(double v) {
